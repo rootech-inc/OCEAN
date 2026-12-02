@@ -135,6 +135,22 @@ def article(request, title):
     if not related_articles.exists():
         related_articles = articles.objects.exclude(pk=this_article.pk).order_by('-id')[:3]
 
+    is_admin = request.user.is_superuser or request.user.is_staff
+    source_metrics = []
+    recent_source_logs = []
+    total_source_logs = 0
+    if is_admin:
+        source_qs = ArticleSourceLog.objects.filter(article=this_article)
+        total_source_logs = source_qs.count()
+        source_metrics = list(
+            source_qs.values('source')
+            .annotate(visitors=models.Count('id'), last_viewed=models.Max('viewed_at'))
+            .order_by('-visitors', 'source')
+        )
+        for item in source_metrics:
+            item['percent'] = round((item['visitors'] / total_source_logs) * 100, 1) if total_source_logs else 0
+        recent_source_logs = list(source_qs[:15])
+
     context = {
         'page_title': f'{this_article.title} | Ocean Blog',
         'page': {
@@ -143,6 +159,11 @@ def article(request, title):
         },
         'article': this_article,
         'view_count': view_count,
+        'api_view_count': this_article.views,
+        'is_admin': is_admin,
+        'source_metrics': source_metrics,
+        'total_source_logs': total_source_logs,
+        'recent_source_logs': recent_source_logs,
         'related_articles': related_articles,
         'nav': True,
     }

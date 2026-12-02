@@ -2,11 +2,12 @@ import json
 import sys
 
 from django.contrib.auth.models import User
+from django.db.models import F
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 
 from admin_panel.anton import make_md5_hash, generate_text
-from blog.models import articles
+from blog.models import articles, ArticleSourceLog
 
 
 @csrf_exempt
@@ -67,8 +68,9 @@ def interface(request):
                 success_response['message'] = slug
         elif method == 'VIEW':
             if module == 'article':
-                uni = data.get('uni','*')
-                scope = data.get('scope','*')
+                data = data or {}
+                uni = data.get('uni', '*')
+                scope = data.get('scope', '*')
 
                 if uni == '*':
                     if scope == '*':
@@ -76,7 +78,16 @@ def interface(request):
                     else:
                         success_response['message'] = [bg.obj() for bg in articles.objects.filter(scope=scope)]
                 else:
-                    success_response['message'] = [articles.objects.get(uni=uni).obj()]
+                    art = articles.objects.get(uni=uni)
+                    articles.objects.filter(pk=art.pk).update(views=F('views') + 1)
+                    art.views += 1
+
+                    raw_source = data.get('source')
+                    source = str(raw_source).strip() if raw_source is not None else ''
+                    if source:
+                        ArticleSourceLog.objects.create(article=art, source=source[:255])
+
+                    success_response['message'] = [art.obj()]
 
 
         else:

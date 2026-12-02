@@ -35,6 +35,7 @@ class articles(models.Model):
     )
 
     scope = models.CharField(max_length=200, choices=scope_type, default='public')
+    views = models.PositiveIntegerField(default=0)
 
     def author_dp(self):
         if self.author:
@@ -73,6 +74,7 @@ class articles(models.Model):
             'time_created': self.time_created,
             'updated_at': self.updated_at,
             'scope': self.scope,
+            'views': self.views,
             'author_dp': self.author_dp(),
         }
 
@@ -101,6 +103,18 @@ class userAccounts(models.Model):
 class ArticleView(models.Model):
     article = models.TextField()
     user = models.IntegerField(default=0)
+
+
+class ArticleSourceLog(models.Model):
+    article = models.ForeignKey(articles, on_delete=models.CASCADE, related_name='source_logs')
+    source = models.CharField(max_length=255)
+    viewed_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-viewed_at']
+
+    def __str__(self):
+        return f"{self.article.uni} - {self.source}"
 
 
 class Notofication(models.Model):
