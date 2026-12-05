@@ -122,138 +122,72 @@ def api_interface(request):
             
 
             elif module == 'sync_contacts':
-                # get all logs
+                BATCH_SIZE = 500  # Adjust based on your server/worker timeout
 
                 total_phones = 0
                 total_emails = 0
+                sector_cache = {}
+                synced_log_ids = []
 
-                print(data)
                 try:
-                    # sync logs
-                    logs = Logs.objects.all()
+                    # Fetch only unsynced logs, capped at BATCH_SIZE
+                    logs = list(
+                        Logs.objects.select_related('sector')
+                        .filter(crm_contact_sync=False)
+                        .order_by('id')[:BATCH_SIZE]
+                    )
+
                     for log in logs:
-                        # get contact
-                        email = log.email
-                        phone = log.phone
-                        name = log.customer
-                        if is_valid_email(email):
-                            total_emails += 1
-                            try:
-                                Contacts(contact=email,source='log',type='email',name=name).save()
-                            except Exception as e:
-                                print(e)
-                                pass
-                        if is_valid_phone_number(phone):
-                            total_phones += 1
-                            try:
-                                Contacts(contact=phone,source='log',type='sms',name=name).save()
-                            except Exception as e:
-                                print(e)
-                                pass
-                    #syn loyalty customers
-                    conn = ret_cursor()
-                    cursor = conn.cursor()
-                    query = """
-                    SELECT Mobile,Email,labour_card_no,CONCAT(first_name,' ',last_name) as 'name' FROM LoyaltyCustomer
-union
-SELECT phone,'',phone,cust_name FROM customer
-                    """
-                    cursor.execute(query)
-                    result = cursor.fetchall()
-                    for row in result:
-                        x_li = []
-                        mobile = fix_phone_number(row[0])
-                        email = row[1] if row[1] is not None else ''
-                        labour_card_no = fix_phone_number(row[2])
-                        name = row[3].strip()
+                        defaults = {
+                            'source': 'log',
+                            'name': log.customer,
+                        }
 
+                        if log.sector:
+                            sector_name = log.sector.name
+                            if sector_name not in sector_cache:
+                                sector_cache[sector_name], _ = ContactSector.objects.get_or_create(name=sector_name)
+                            defaults['sector'] = sector_cache[sector_name]
 
-
-                        if is_valid_phone_number(mobile):
-                            try:
-                                total_phones += 1
-                                Contacts(contact=mobile,source='lty',type='sms',name=name).save()
-                                x_li.append(mobile)
-                            except Exception as e:
-                                print(e)
-                                pass
-                        if labour_card_no != mobile:
-                            try:
-                                if is_valid_phone_number(labour_card_no):
-                                    total_phones += 1
-                                    Contacts(contact=labour_card_no,source='lty',type='sms',name=name).save()
-                                    x_li.append(labour_card_no)
-                            except Exception as e:
-                                print(e)
-                                pass
-                        if is_valid_email(email):
-                            try:
+                        if is_valid_email(log.email):
+                            _, created = Contacts.objects.update_or_create(
+                                contact=log.email,
+                                type='email',
+                                defaults=defaults
+                            )
+                            if created:
                                 total_emails += 1
-                                Contacts(contact=email,source='lty',type='email',name=name).save()
-                                x_li.append(email)
-                            except Exception as e:
-                                print(e)
-                                pass
 
-                        if len(x_li) > 0:
-                            print(x_li)
-
-                    conn.close()
-
-                    # for cmms
-                    cmms_query = f"""
-                        SELECT cust_contact,email1,cust_contact,cust_name FROM customer_master
-    
-                    """
-                    cmms_conn = cmms_db()
-                    cursor = cmms_conn.cursor()
-                    cursor.execute(cmms_query)
-
-                    result = cursor.fetchall()
-                    for row in result:
-                        x_li = []
-                        mobile = fix_phone_number(row[0])
-                        email = row[1] if row[1] is not None else ''
-                        labour_card_no = fix_phone_number(row[2])
-                        name = row[3].strip()
-
-                        if is_valid_phone_number(mobile):
-                            try:
+                        if is_valid_phone_number(log.phone):
+                            _, created = Contacts.objects.update_or_create(
+                                contact=log.phone,
+                                type='sms',
+                                defaults=defaults
+                            )
+                            if created:
                                 total_phones += 1
-                                Contacts(contact=mobile, source='lty', type='sms', name=name).save()
-                                x_li.append(mobile)
-                            except Exception as e:
-                                print(e)
-                                pass
-                        if labour_card_no != mobile:
-                            try:
-                                if is_valid_phone_number(labour_card_no):
-                                    total_phones += 1
-                                    Contacts(contact=labour_card_no, source='lty', type='sms', name=name).save()
-                                    x_li.append(labour_card_no)
-                            except Exception as e:
-                                print(e)
-                                pass
-                        if is_valid_email(email):
-                            try:
-                                total_emails += 1
-                                Contacts(contact=email, source='lty', type='email', name=name).save()
-                                x_li.append(email)
-                            except Exception as e:
-                                print(e)
-                                pass
 
-                        if len(x_li) > 0:
-                            print(x_li)
+                        synced_log_ids.append(log.id)
 
-                    cmms_conn.close()
+                    # Mark this batch as completed in one SQL query
+                    if synced_log_ids:
+                        Logs.objects.filter(id__in=synced_log_ids).update(crm_contact_sync=True)
 
-                    success_response['message'] = f"Total Phones: {total_phones}, Total Emails: {total_emails}"
+                    remaining = Logs.objects.filter(crm_contact_sync=False).count()
+                    success_response['message'] = (
+                        f"Synced {len(synced_log_ids)} logs "
+                        f"(Phones: {total_phones}, Emails: {total_emails}). "
+                        f"Remaining: {remaining}"
+                    )
                     print(success_response)
+
                 except Exception as e:
                     success_response['message'] = str(e)
                     success_response['status_code'] = 500
+
                 response = success_response
+
+                  
 
             elif module == 'deal_from_log':
                 print(data)

@@ -396,10 +396,11 @@ def month_by_name():
     return month_abbr
 
 
-import google.generativeai as genai
-from django.conf import settings
+
 
 def generate_text(prompt: str) -> str:
+    import google.generativeai as genai
+    from django.conf import settings
     genai.configure(api_key=settings.GEMINI_API_KEY)
 
     # List available models (optional, for debugging)

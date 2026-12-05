@@ -68,6 +68,8 @@ class Logs(models.Model):
     suburb = models.ForeignKey(GeoCitySub,on_delete=models.SET_NULL, null=True, blank=True)
     address = models.TextField(blank=True)
     google_sync = models.BooleanField(default=False)
+    crm_contact_sync = models.BooleanField(default=False)
+    
 
     validity = models.IntegerField(default=99) # 0 = invalid, 1 = valid, 99 = pending
 

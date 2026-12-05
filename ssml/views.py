@@ -702,6 +702,32 @@ def upload_service_order(request):
                 else:
                     installation_type_desc = service_order_type
 
+            # handle Regularization
+            # If an order from ECG is Regularization, we need to check
+            # If the installation type is straight service or separate meter,
+            # we handle it as new service
+            # else we handle it as replacement
+            if service_order_type == 'Regularization':
+                if installation_type_desc == 'Straight Service':
+                    # make service new server
+                    service_order_type = "New Service Request"
+                elif installation_type_desc == 'Separate Meter':
+                    service_order_type = "Separate Meter Request"
+                else:
+                    service_order_type = "Replacement"
+
+            # handle Regularization
+
+            # map relations
+            REGULARIZATION_MAP = {
+                "Straight Service": "New Service Request",
+                "Separate Meter": "Separate Meter Request",
+            }
+
+            # it has to be in map or fall for default
+            if service_order_type == "Regularization":
+                service_order_type = REGULARIZATION_MAP.get(installation_type_desc, "Replacement")
+
             
             if not InstallationType.objects.filter(name=installation_type_desc).exists():
                 InstallationType.objects.create(
