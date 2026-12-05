@@ -2,7 +2,7 @@ class Crm {
     constructor() {
         let api_int = '/crm/api/';
     }
-    newScreen(){
+    newScreen() {
         let html = `
             <div class="container"><div class="row" style="height: 20vh">
                 <div class="col-sm-6"><button class="btn btn-outline-info w-100 h-100">Follow Up</button></div>
@@ -14,25 +14,25 @@ class Crm {
         pop.setBodyHtml(html)
         pop.show()
     }
-    newLog(){
+    newLog() {
 
         let form = '';
         let sectors = this.getSector('*');
-        if(anton.IsRequest(sectors)){
+        if (anton.IsRequest(sectors)) {
             // amake sectors
             let sec_options = `<option value="0">Select Sector</option>`
             let secs = sectors['message'];
-            for(let sc = 0;  sc < secs.length; sc++){
+            for (let sc = 0; sc < secs.length; sc++) {
                 let sec = secs[sc];
                 sec_options += `<option value="${sec['pk']}" >${sec['name']}</option>`
             }
 
             // get positions
             let positions = this.getPosition('*');
-            if(anton.IsRequest(positions)){
+            if (anton.IsRequest(positions)) {
                 let posts = positions['message'];
                 let post_options = `<options>Select Position</options>`;
-                for(let po = 0; po < posts.length; po++){
+                for (let po = 0; po < posts.length; po++) {
                     let post = posts[po];
                     post_options += `<option value="${post['pk']}">${post['name']}</option>`
                 }
@@ -188,15 +188,15 @@ class Crm {
 
                 // load city
                 let cpay = {
-                    module:'geo',
-                    data:{
-                        part:'city',
-                        key:'*'
+                    module: 'geo',
+                    data: {
+                        part: 'city',
+                        key: '*'
                     }
                 }
                 let cot = `<option selected disabled value="0">SELECT CITY</option>`
-                let cities = api.call('VIEW',cpay,'/adapi/')
-                if(anton.IsRequest(cities)){
+                let cities = api.call('VIEW', cpay, '/adapi/')
+                if (anton.IsRequest(cities)) {
                     let cts = cities['message'];
                     for (let i = 0; i < cts.length; i++) {
                         let city = cts[i];
@@ -208,8 +208,8 @@ class Crm {
                 }
 
                 $('#city').html(cot)
-                let follow = fom.date('follow_up_date','',true);
-                    $('#f_date').html(follow)
+                let follow = fom.date('follow_up_date', '', true);
+                $('#f_date').html(follow)
 
             } else {
                 kasa.response(positions)
@@ -333,19 +333,19 @@ class Crm {
 
     }
 
-    getLog(pk){
+    getLog(pk) {
         let payload = {
-            module:'log',
-            data:{
-                pk:pk
+            module: 'log',
+            data: {
+                pk: pk
             }
         }
-        return api.call('VIEW',payload,'/crm/api/');
+        return api.call('VIEW', payload, '/crm/api/');
     }
 
-    editLog(pk){
+    editLog(pk) {
         let response = this.getLog(pk);
-        if(anton.IsRequest(response)){
+        if (anton.IsRequest(response)) {
             let msg = response['message'];
             let log = msg[0];
             console.table(log)
@@ -355,13 +355,13 @@ class Crm {
             let position_pk = log['position']['pk'];
             let form = '';
             let sectors = this.getSector('*');
-            if(anton.IsRequest(sectors)){
+            if (anton.IsRequest(sectors)) {
                 let sec_options = ``
                 let secs = sectors['message'];
                 let sel_option = ``
-                for(let sc = 0;  sc < secs.length; sc++){
+                for (let sc = 0; sc < secs.length; sc++) {
                     let sec = secs[sc];
-                    if(sec['pk'] == sector_pk){
+                    if (sec['pk'] == sector_pk) {
                         console.log(`${sec['name']} selected`)
                         // append  to sec_options
                         sec_options += `<option value="${sec['pk']}" selected>${sec['name']}</option>`
@@ -372,18 +372,18 @@ class Crm {
                 }
 
                 let positions = this.getPosition('*');
-                if(anton.IsRequest(positions)){
+                if (anton.IsRequest(positions)) {
                     let posts = positions['message'];
                     let post_options = ``;
                     let sel_position = ``
-                    for(let po = 0; po < posts.length; po++){
+                    for (let po = 0; po < posts.length; po++) {
                         let post = posts[po];
-                        if(post['pk'] == position_pk){
+                        if (post['pk'] == position_pk) {
                             console.log(`${post['name']} selected`)
-                            post_options += `<option value="${post['pk']}" selected>${post['name']}</option>`   
+                            post_options += `<option value="${post['pk']}" selected>${post['name']}</option>`
                             sel_position = `<option value="${post['pk']}" selected>${post['name']}</option>`
                         } else {
-                            post_options += `<option value="${post['pk']}">${post['name']}</option>`    
+                            post_options += `<option value="${post['pk']}">${post['name']}</option>`
                         }
                     }
 
@@ -394,31 +394,31 @@ class Crm {
                         <div class="col-sm-6">${sector}</div>
                         <div class="col-sm-6">${comp_name}</div>
                     </div>`;
-                    
+
                     let cpay = {
-                        module:'geo',
-                        data:{
-                            part:'city',
-                            key:'*'
+                        module: 'geo',
+                        data: {
+                            part: 'city',
+                            key: '*'
                         }
                     }
                     let city_options = ``
-                    
-                    let city_reponse = api.call('VIEW',cpay,'/adapi/');
+
+                    let city_reponse = api.call('VIEW', cpay, '/adapi/');
                     // console.table(city_reponse)
-                    if(anton.IsRequest(city_reponse)){
+                    if (anton.IsRequest(city_reponse)) {
                         let city = city_reponse['message'];
-                        
-                        for(let c = 0; c < city.length; c++){
+
+                        for (let c = 0; c < city.length; c++) {
                             let cty = city[c];
-                            
-                            if(cty['pk'] == city_pk){
+
+                            if (cty['pk'] == city_pk) {
                                 console.log(`${cty['name']} selected`)
                                 city_options += `<option value="${cty['pk']}" selected>${cty['name']}</option>`
                             } else {
                                 city_options += `<option value="${cty['pk']}">${cty['name']}</option>`
                             }
-                            
+
                         }
                     } else {
                         kasa.response(city_reponse)
@@ -427,17 +427,17 @@ class Crm {
 
                     let city = `<label class="text-info" for="city">CITY</label>
                         <select class="form-control rounded-0" id="city" onchange="crm.loadSuburbForLog()">${city_options}</select>`
-                    let area = fom.select('suburb','','',true)
+                    let area = fom.select('suburb', '', '', true)
 
                     let region = `<div class="row"> 
                         <div class="col-sm-6">${city}</div>
                         <div class="col-sm-6">${area}</div>
                     </div>`
 
-                    let cont_per = fom.input('text','contact_person','',true);
-                    let pos = fom.select('position',post_options,'',true);
-                    let phone = fom.text('phone','',true,10);
-                    let email = fom.email('email','',true);
+                    let cont_per = fom.input('text', 'contact_person', '', true);
+                    let pos = fom.select('position', post_options, '', true);
+                    let phone = fom.text('phone', '', true, 10);
+                    let email = fom.email('email', '', true);
                     let contact = `
                         <div class="row">
                             <div class="col-sm-6">${cont_per}</div>
@@ -457,7 +457,7 @@ class Crm {
                             <option value="unreachable">Unreachable</option>
                         </select>`;
                     let flag_option = ``
-                    if(log['flag'] == 'success'){
+                    if (log['flag'] == 'success') {
                         flag_option = `<option value="success" selected>Reachable</option>
                         <option value="unreachable">Unreachable</option>`
                     } else {
@@ -485,10 +485,10 @@ class Crm {
                     form += secomp;
                     form += contact;
                     form += region;
-                    form += fom.textarea('address',3,true);
+                    form += fom.textarea('address', 3, true);
                     form += ff;
-                    form += fom.select('subject',sub_options,'',true);
-                    form += fom.textarea('details',5,true);
+                    form += fom.select('subject', sub_options, '', true);
+                    form += fom.textarea('details', 5, true);
 
                     // Display the form
                     amodal.setTitleText("Edit Log");
@@ -511,7 +511,7 @@ class Crm {
                     $('#sector').prepend(sec_options)
                     $('#position').prepend(sel_position)
                     $('#flag').html(flag_option)
-                    
+
 
                     // Load city data
                     this.loadSuburbForLog();
@@ -529,20 +529,20 @@ class Crm {
         }
     }
 
-    saveEditLog(pk){
-        let fields = ['sector','company_name','city','suburb','address','flag','subject','details','mypk','position','phone','email','contact_person'];
-        if(anton.validateInputs(fields)){
+    saveEditLog(pk) {
+        let fields = ['sector', 'company_name', 'city', 'suburb', 'address', 'flag', 'subject', 'details', 'mypk', 'position', 'phone', 'email', 'contact_person'];
+        if (anton.validateInputs(fields)) {
             let inputs = anton.Inputs(fields);
             inputs['email'] = $('#email').val()
             inputs['pk'] = pk
             let payload = {
-                module:'log',
-                data:inputs
+                module: 'log',
+                data: inputs
             }
-            let save_log = api.call('PATCH',payload,'/crm/api/');
+            let save_log = api.call('PATCH', payload, '/crm/api/');
             console.table(save_log)
-            if(anton.IsRequest(save_log)){
-                kasa.confirm(save_log['message'],1,'here')
+            if (anton.IsRequest(save_log)) {
+                kasa.confirm(save_log['message'], 1, 'here')
             } else {
                 kasa.response(save_log)
             }
@@ -551,10 +551,10 @@ class Crm {
         }
     }
 
-    newUser(){
+    newUser() {
         // Create an array of options for the select input
         let users = user.allUsers();
-        if (users['status_code'] === 200){
+        if (users['status_code'] === 200) {
             let msg = users['message'];
             let opt = {}
             for (let m = 0; m < msg.length; m++) {
@@ -566,34 +566,34 @@ class Crm {
 
             // Use SweetAlert 2 to create a modal with a select input
             Swal.fire({
-              title: 'SELECT USER',
-              input: 'select',
-              inputOptions: opt,
-              inputPlaceholder: 'Select an option',
-              showCancelButton: true,
-              cancelButtonText: 'Cancel',
-              confirmButtonText: 'OK',
-              inputValidator: (value) => {
-                // Validate the selected option (optional)
-                if (!value) {
-                  return 'You must select an option!';
-                }
-              },
-            }).then((result) => {
-              if (result.isConfirmed) {
-                const selectedOption = result.value;
-                // Do something with the selected option
-                // console.log(`You selected: ${selectedOption}`);
-                let crmpayload = {
-                    module:'add_user',
-                    data:{
-                        user:selectedOption
+                title: 'SELECT USER',
+                input: 'select',
+                inputOptions: opt,
+                inputPlaceholder: 'Select an option',
+                showCancelButton: true,
+                cancelButtonText: 'Cancel',
+                confirmButtonText: 'OK',
+                inputValidator: (value) => {
+                    // Validate the selected option (optional)
+                    if (!value) {
+                        return 'You must select an option!';
                     }
-                };
-                let crmUsAdd = api.call('PUT',crmpayload,'/crm/api/');
-                // console.table(crmUsAdd)
-                kasa.confirm(`${crmUsAdd['message']}`,1,'/crm/users/')
-              }
+                },
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const selectedOption = result.value;
+                    // Do something with the selected option
+                    // console.log(`You selected: ${selectedOption}`);
+                    let crmpayload = {
+                        module: 'add_user',
+                        data: {
+                            user: selectedOption
+                        }
+                    };
+                    let crmUsAdd = api.call('PUT', crmpayload, '/crm/api/');
+                    // console.table(crmUsAdd)
+                    kasa.confirm(`${crmUsAdd['message']}`, 1, '/crm/users/')
+                }
             });
         }
         const options = ['Option 1', 'Option 2', 'Option 3'];
@@ -605,8 +605,8 @@ class Crm {
     generateReports() {
         loader.show();
         let payload = {
-            module:'generate_log_report',
-            data:{}
+            module: 'generate_log_report',
+            data: {}
         };
 
         kasa.confirm(
@@ -621,9 +621,9 @@ class Crm {
         loader.hide()
     }
 
-    uploadCsvScreen(){
+    uploadCsvScreen() {
         let all_users = user.allUsers(false)
-        if(anton.IsRequest(all_users)){
+        if (anton.IsRequest(all_users)) {
             let users = all_users['message'];
             let us_option = ``
             for (let index = 0; index < users.length; index++) {
@@ -645,76 +645,76 @@ class Crm {
         }
 
     }
-    uploadInCsv(){
+    uploadInCsv() {
 
         const file = document.getElementById('csv-file').files[0]; // Replace 'csvFileInput' with the actual ID of your file input field
 
         if (file) {
-          const reader = new FileReader();
+            const reader = new FileReader();
 
-          reader.onload = function (e) {
-              const csvData = e.target.result;
-              const rows = csvData.split('\n');
+            reader.onload = function (e) {
+                const csvData = e.target.result;
+                const rows = csvData.split('\n');
                 let recs = 0;
-              // Loop through each row starting from the first row
-              let date;
-              for (let i = 1; i < rows.length; i++) {
-                  const rowData = rows[i].split(',');
+                // Loop through each row starting from the first row
+                let date;
+                for (let i = 1; i < rows.length; i++) {
+                    const rowData = rows[i].split(',');
 
-                  // Now you can access values using array index rowData[index]
-                  console.log(rowData);
-                  let sec, comp, person, position, phone, email, subject, flag, detail;
-                  sec = rowData[0];
-                  comp = rowData[1];
-                  person = rowData[2];
-                  position = rowData[3];
-                  phone = rowData[4];
-                  email = rowData[5];
-                  subject = rowData[6];
-                  flag = rowData[7];
-                  date = rowData[9].replace(/\r/g, '');
-                  detail = rowData.slice(8).join(', ');
+                    // Now you can access values using array index rowData[index]
+                    console.log(rowData);
+                    let sec, comp, person, position, phone, email, subject, flag, detail;
+                    sec = rowData[0];
+                    comp = rowData[1];
+                    person = rowData[2];
+                    position = rowData[3];
+                    phone = rowData[4];
+                    email = rowData[5];
+                    subject = rowData[6];
+                    flag = rowData[7];
+                    date = rowData[9].replace(/\r/g, '');
+                    detail = rowData.slice(8).join(', ');
 
-                  console.log("DATE")
-                  console.log(date)
-                  console.log("DATE")
-                  let [month, day, year] = date.split('/');
-                  let formattedDate = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
-                  console.log(detail)
+                    console.log("DATE")
+                    console.log(date)
+                    console.log("DATE")
+                    let [month, day, year] = date.split('/');
+                    let formattedDate = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+                    console.log(detail)
 
 
-                  if (rowData.length > 8) {
-                      // prepare for api to send
-                      recs += 1;
-                      let data = {
-                          source:'upload',
-                          name: person,
-                          subject: subject,
-                          phone: phone,
-                          flag: 'success',
-                          details: detail,
-                          mypk: $('#upload_owner').val(),
-                          company_name: comp,
-                          position: position,
-                          email: email,
-                          sector: sec,
-                          date: formattedDate
-                      };
+                    if (rowData.length > 8) {
+                        // prepare for api to send
+                        recs += 1;
+                        let data = {
+                            source: 'upload',
+                            name: person,
+                            subject: subject,
+                            phone: phone,
+                            flag: 'success',
+                            details: detail,
+                            mypk: $('#upload_owner').val(),
+                            company_name: comp,
+                            position: position,
+                            email: email,
+                            sector: sec,
+                            date: formattedDate
+                        };
 
-                      let payload = {
-                          'module': 'log',
-                          data: data
-                      };
+                        let payload = {
+                            'module': 'log',
+                            data: data
+                        };
 
-                      console.table(payload);
+                        console.table(payload);
 
-                      let lg = api.call("PUT", payload, '/crm/api/');
-                      console.table(lg)
+                        let lg = api.call("PUT", payload, '/crm/api/');
+                        console.table(lg)
 
-                  }
-              }
+                    }
+                }
 
-              kasa.confirm(`${recs} record(s) loged`,1,'here')
+                kasa.confirm(`${recs} record(s) loged`, 1, 'here')
             };
 
             reader.readAsText(file);
@@ -765,14 +765,14 @@ class Crm {
         amodal.show()
     }
 
-    saveNewSector(){
-        let fields = ['mypk','sector'];
-        if(anton.validateInputs(fields)){
+    saveNewSector() {
+        let fields = ['mypk', 'sector'];
+        if (anton.validateInputs(fields)) {
             let payload = {
-                module:'sector',
-                data:anton.Inputs(fields)
+                module: 'sector',
+                data: anton.Inputs(fields)
             }
-            kasa.confirm(api.call('PUT',payload,'/crm/api/')['message'],0,'here')
+            kasa.confirm(api.call('PUT', payload, '/crm/api/')['message'], 0, 'here')
             loadSectors()
             amodal.hide()
         } else {
@@ -782,14 +782,14 @@ class Crm {
 
     }
 
-    saveNewPosition(){
-        let fields = ['mypk','position'];
-        if(anton.validateInputs(fields)){
+    saveNewPosition() {
+        let fields = ['mypk', 'position'];
+        if (anton.validateInputs(fields)) {
             let payload = {
-                module:'position',
-                data:anton.Inputs(fields)
+                module: 'position',
+                data: anton.Inputs(fields)
             }
-            kasa.confirm(api.call('PUT',payload,'/crm/api/')['message'],0,'here')
+            kasa.confirm(api.call('PUT', payload, '/crm/api/')['message'], 0, 'here')
             loadPositions()
             amodal.hide()
         } else {
@@ -801,29 +801,29 @@ class Crm {
 
     getSector(s) {
         let payload = {
-            module:'sector',
-            data:{
-                key:s
+            module: 'sector',
+            data: {
+                key: s
             }
         }
 
-        return api.call('VIEW',payload,'/crm/api/')
+        return api.call('VIEW', payload, '/crm/api/')
     }
 
     getPosition(s) {
         let payload = {
-            module:'position',
-            data:{
-                key:s
+            module: 'position',
+            data: {
+                key: s
             }
         }
 
-        return api.call('VIEW',payload,'/crm/api/')
+        return api.call('VIEW', payload, '/crm/api/')
     }
 
-    saveNewLog(){
-        let fields = ['sector','company_name','contact_person','position','phone','subject','flag','details','mypk','city','suburb','address'];
-        if(anton.validateInputs(fields)){
+    saveNewLog() {
+        let fields = ['sector', 'company_name', 'contact_person', 'position', 'phone', 'subject', 'flag', 'details', 'mypk', 'city', 'suburb', 'address'];
+        if (anton.validateInputs(fields)) {
             let inputs = anton.Inputs(fields);
             inputs['email'] = $('#email').val()
             let email = inputs['email'];
@@ -833,48 +833,48 @@ class Crm {
             // validate dates
             let f_date = $('#follow_up_date').val()
 
-            if(email.includes('/')){
+            if (email.includes('/')) {
                 errors++;
                 error_message = 'Invalid Email Address';
             }
 
             // validate phone
             let phone = $('#phone').val().replace(/\s+/g, '')
-            if(phone.trim().length !== 10){
+            if (phone.trim().length !== 10) {
                 errors++;
                 error_message = 'Invalid Phone Number';
             }
 
 
-            if(errors === 0){
+            if (errors === 0) {
                 let payload = {
-                    module:'log',
-                    data:inputs
+                    module: 'log',
+                    data: inputs
                 };
-                let save_log = api.call('PUT',payload,'/crm/api/');
-                if(anton.IsRequest(save_log)){
+                let save_log = api.call('PUT', payload, '/crm/api/');
+                if (anton.IsRequest(save_log)) {
 
 
-                    if(f_date.length > 0){
+                    if (f_date.length > 0) {
                         // save follow up
                         let log = save_log['message'];
                         let follow_load = {
-                            module:'follow_up',
-                            data:{
-                                log:log,
-                                mypk:$('#mypk').val(),
-                                follow_date:$('#follow_up_date').val()
+                            module: 'follow_up',
+                            data: {
+                                log: log,
+                                mypk: $('#mypk').val(),
+                                follow_date: $('#follow_up_date').val()
                             }
                         };
 
-                        let save_follow = api.call('PUT',follow_load,'/crm/api/');
-                        if(anton.IsRequest(save_follow)){
-                            kasa.confirm("Log Saved with follow up and reminder..",1,'here')
+                        let save_follow = api.call('PUT', follow_load, '/crm/api/');
+                        if (anton.IsRequest(save_follow)) {
+                            kasa.confirm("Log Saved with follow up and reminder..", 1, 'here')
                         } else {
                             kasa.response(save_follow);
                         }
                     } else {
-                        kasa.confirm("Log Saved..",1,'here')
+                        kasa.confirm("Log Saved..", 1, 'here')
                     }
 
                 } else {
@@ -891,9 +891,9 @@ class Crm {
 
     PreviewContacts(val) {
         let payload = {
-            module:'contacts',
-            data:{
-                type:val
+            module: 'contacts',
+            data: {
+                type: val
             }
         };
 
@@ -929,11 +929,11 @@ class Crm {
 
         // send payload
         loader.show()
-        api.v2('VIEW',payload,'/crm/api/').then(response => {
-            if(anton.IsRequest(response)){
+        api.v2('VIEW', payload, '/crm/api/').then(response => {
+            if (anton.IsRequest(response)) {
                 let contacts = response['message'];
                 let tr = "";
-                contacts.map(contact=>{
+                contacts.map(contact => {
                     console.table(contact)
                     tr += `
                         <tr>
@@ -947,14 +947,14 @@ class Crm {
 
                 $('#contacts_body').html(tr)
                 loader.hide()
-                
+
             } else {
                 kasa.response(response)
                 loader.hide()
             }
-        }).catch(error => {kasa.info(error)})
-        
-        
+        }).catch(error => { kasa.info(error) })
+
+
 
     }
 
@@ -967,15 +967,15 @@ class Crm {
     }
 
     saveCampaign() {
-        let ids = ['type','title','description'];
+        let ids = ['type', 'title', 'description'];
         let type = $('#type').val()
-        if(type === 'email'){
+        if (type === 'email') {
             ids.push('em_sender')
             ids.push('subject')
             ids.push('email_template')
         }
 
-        if(type === 'sms'){
+        if (type === 'sms') {
             ids.push('sms_api')
             ids.push('sms_template')
         }
@@ -983,19 +983,19 @@ class Crm {
         ids.push('sector')
 
 
-        if(anton.validateInputs(ids)){
+        if (anton.validateInputs(ids)) {
             let payload = {
-                module:'campaign',
-                data:anton.Inputs(ids)
+                module: 'campaign',
+                data: anton.Inputs(ids)
             }
 
             payload['data']['link'] = $('#link').val()
 
             console.table(payload);
 
-            let sv = api.call('PUT',payload,'/crm/api/');
-            if(anton.IsRequest(sv)){
-                kasa.confirm(sv['message'],1,'/crm/campaigns/')
+            let sv = api.call('PUT', payload, '/crm/api/');
+            if (anton.IsRequest(sv)) {
+                kasa.confirm(sv['message'], 1, '/crm/campaigns/')
             } else {
                 kasa.response(sv)
             }
@@ -1008,11 +1008,11 @@ class Crm {
 
     PreviewCampaigns() {
         let camps = this.Campaigns('*');
-        if(anton.IsRequest(camps)){
+        if (anton.IsRequest(camps)) {
             let cmps = camps['message'];
             let rows = ""
             console.table(camps)
-            for(let x = 0; x < cmps.length; x++){
+            for (let x = 0; x < cmps.length; x++) {
                 let row = cmps[x];
                 console.table(row)
                 rows += `<tr>
@@ -1049,62 +1049,62 @@ class Crm {
 
     Campaigns(pk) {
         let payload = {
-            module:'campaign',
-            data:{
-                key:pk
+            module: 'campaign',
+            data: {
+                key: pk
             }
         }
 
-        return api.call('VIEW',payload,'/crm/api/')
+        return api.call('VIEW', payload, '/crm/api/')
     }
 
-    scheduleCampaign(pk){
+    scheduleCampaign(pk) {
         let ids = ['schedule_date'];
-        if(anton.validateInputs(ids)){
+        if (anton.validateInputs(ids)) {
             let payload = {
-                module:'schedule_campaign',
-                data:{
-                    campaing_pk:pk
+                module: 'schedule_campaign',
+                data: {
+                    campaing_pk: pk
                 }
             }
             payload['data']['schedule_date'] = $('#schedule_date').val()
             console.table(payload)
-            let sch = api.call('PATCH',payload,'/crm/api/');
+            let sch = api.call('PATCH', payload, '/crm/api/');
             console.table(sch)
-           kasa.confirm(sch['message'],1,'here')
+            kasa.confirm(sch['message'], 1, 'here')
         } else {
             kasa.error("Invalid Form")
         }
 
     }
 
-    unScheduleCampaign(pk){
+    unScheduleCampaign(pk) {
         let payload = {
-            module:'unschedule_campaign',
-            data:{
-                campaing_pk:pk
+            module: 'unschedule_campaign',
+            data: {
+                campaing_pk: pk
             }
         }
 
-        kasa.confirm(api.call('PUT',payload,'/crm/api/')['message'],1,'here')
+        kasa.confirm(api.call('PUT', payload, '/crm/api/')['message'], 1, 'here')
     }
 
-    async sendCampaign(pk){
+    async sendCampaign(pk) {
         let payload = {
-            module:'send_campaign',
-            data:{
-                campaing_pk:pk
+            module: 'send_campaign',
+            data: {
+                campaing_pk: pk
             }
         }
 
         loader.show()
-        await api.v2('PATCH',payload,'/crm/api/').then(response => {
+        await api.v2('PATCH', payload, '/crm/api/').then(response => {
             kasa.html(response.message)
             loader.hide()
-        }).catch(error => {kasa.error(error);loader.hide()})
+        }).catch(error => { kasa.error(error); loader.hide() })
     }
 
-    extendFollowUpScreen(pk){
+    extendFollowUpScreen(pk) {
         amodal.setTitleText("Extending Follow Up")
         amodal.setBodyHtml(`
             <p class="text-info">This action will create a new log as of today and adjust reminder date</p>
@@ -1116,49 +1116,49 @@ class Crm {
         amodal.show()
     }
     extendFollowUp() {
-        let ids = ['date','new_reason','f_pk','mypk']
+        let ids = ['date', 'new_reason', 'f_pk', 'mypk']
 
-        if(anton.validateInputs(ids)){
+        if (anton.validateInputs(ids)) {
             let payload = {
-                module:'follow_up',
-                data:anton.Inputs(ids)
+                module: 'follow_up',
+                data: anton.Inputs(ids)
             }
 
 
-            let patch = api.call('PATCH',payload,'/crm/api/');
-            kasa.confirm(patch['message'],1,'here')
+            let patch = api.call('PATCH', payload, '/crm/api/');
+            kasa.confirm(patch['message'], 1, 'here')
         } else {
             kasa.error("Invalid Field")
         }
 
     }
 
-    closeFollowUp(pk){
+    closeFollowUp(pk) {
         let payload = {
-            module:'close_follow_up',
-            data:{
-                pk:pk
+            module: 'close_follow_up',
+            data: {
+                pk: pk
             }
         }
 
-        let close= api.call('PATCH',payload,'/crm/api/')
-        kasa.confirm(close['message'],1,'here')
+        let close = api.call('PATCH', payload, '/crm/api/')
+        kasa.confirm(close['message'], 1, 'here')
     }
 
     DownloadMyData() {
-        let payload ={
-            module:'log',
-            data:{
-                user:$('#owner').val(),
-                doc:'excel',
-                start_date:today,
-                end_date:today,
-                sector:'*'
+        let payload = {
+            module: 'log',
+            data: {
+                user: $('#owner').val(),
+                doc: 'excel',
+                start_date: today,
+                end_date: today,
+                sector: '*'
             }
         }
 
-        let dl = api.call('VIEW',payload,'/crm/api/')
-        if(anton.IsRequest(dl)){
+        let dl = api.call('VIEW', payload, '/crm/api/')
+        if (anton.IsRequest(dl)) {
             kasa.html(`<a href="/${dl['message']}">DOWNLOAD</a>`)
         } else {
             kasa.response(dl)
@@ -1170,39 +1170,39 @@ class Crm {
         console.log(key)
         // load city
         let cpay = {
-                    module:'geo',
-                    data:{
-                        part:'city',
-                        key:key
-                    }
-                }
-                let cot = ``
-                let cities = api.call('VIEW',cpay,'/adapi/')
-                if(anton.IsRequest(cities)){
-                    console.table(cities)
-                    let cts = cities['message'][0]['subs'];
-                    for (let i = 0; i < cts.length; i++) {
-                        let city = cts[i];
-                        cot += `<option value="${city['pk']}">${city['name']}</option>`
+            module: 'geo',
+            data: {
+                part: 'city',
+                key: key
+            }
+        }
+        let cot = ``
+        let cities = api.call('VIEW', cpay, '/adapi/')
+        if (anton.IsRequest(cities)) {
+            console.table(cities)
+            let cts = cities['message'][0]['subs'];
+            for (let i = 0; i < cts.length; i++) {
+                let city = cts[i];
+                cot += `<option value="${city['pk']}">${city['name']}</option>`
 
-                    }
-                    $('#suburb').html(cot);
-                } else {
-                    kasa.response(cities)
-                }
+            }
+            $('#suburb').html(cot);
+        } else {
+            kasa.response(cities)
+        }
 
     }
 
     bandUser(pk) {
-        if(confirm(`Are You Sure? ${pk}`)){
+        if (confirm(`Are You Sure? ${pk}`)) {
             let payload = {
-                module:'band_user',
-                data:{
-                    pk:pk
+                module: 'band_user',
+                data: {
+                    pk: pk
                 }
             }
 
-            kasa.confirm(api.call('PATCH',payload,'/crm/api/')['message'],1,'here')
+            kasa.confirm(api.call('PATCH', payload, '/crm/api/')['message'], 1, 'here')
         } else {
             kasa.info("Operation Canceled")
         }
@@ -1211,7 +1211,7 @@ class Crm {
 
     createDeal(log_pk) {
         let assets = cmms_sales.getAssetModel('*')
-        if(anton.IsRequest(assets)){
+        if (anton.IsRequest(assets)) {
             let ass = assets.message;
             let car_opt = ""
             for (let i = 0; i < ass.length; i++) {
@@ -1229,13 +1229,13 @@ class Crm {
 
             }
 
-            let f = fom.select('interest_in',car_opt,'',true);
-            f += fom.textarea('note',5,true)
+            let f = fom.select('interest_in', car_opt, '', true);
+            f += fom.textarea('note', 5, true)
 
             amodal.setTitleText("Open Deal")
             amodal.setBodyHtml(f)
             amodal.setFooterHtml(`<button onclick="crm.saveDeal('${log_pk}')" class="btn btn-success w-100">CREATE</button>`)
-            $('#note').attr('placeholder',"Any Requirement")
+            $('#note').attr('placeholder', "Any Requirement")
             amodal.show()
 
 
@@ -1246,35 +1246,35 @@ class Crm {
     }
 
     saveDeal(log_pk) {
-        let ids = ['interest_in','note'];
-        if(anton.validateInputs(ids)){
+        let ids = ['interest_in', 'note'];
+        if (anton.validateInputs(ids)) {
             let payload = {
-                module:'deal_from_log',
-                data:{
-                    asset:$('#interest_in').val(),
-                    log:log_pk,
-                    note:$('#note').val(),
-                    mypk:$('#mypk').val(),
+                module: 'deal_from_log',
+                data: {
+                    asset: $('#interest_in').val(),
+                    log: log_pk,
+                    note: $('#note').val(),
+                    mypk: $('#mypk').val(),
                 }
             }
 
             console.table(payload)
 
-            let generate = api.call('PUT',payload,'/crm/api/');
-            if(anton.IsRequest(generate)){
+            let generate = api.call('PUT', payload, '/crm/api/');
+            if (anton.IsRequest(generate)) {
                 let message = generate.message;
                 location.href = `/cmms/sales/deals/${message}/`
             } else {
                 kasa.error(generate)
             }
-        } else{
+        } else {
             kasa.error("Asset Not Selected")
         }
     }
 
     prevCamp(pk) {
         let campaign = this.Campaigns(pk);
-        if(anton.IsRequest(campaign)){
+        if (anton.IsRequest(campaign)) {
             let res = campaign.message[0];
             amodal.setTitleText(res['title'])
             amodal.setBodyHtml(res['message'])
@@ -1289,26 +1289,26 @@ class Crm {
 
     approval_request(pk) {
         let form = "";
-        form += fom.text('approvers','Email address or numbers of people ro approve separated by comma (,)',true,10000)
+        form += fom.text('approvers', 'Email address or numbers of people ro approve separated by comma (,)', true, 10000)
         amodal.setTitleText("Approve")
         amodal.setBodyHtml(form)
 
         amodal.setFooterHtml(`<button class="btn btn-success" id="send_approve_campaign_request">Approve</button>`)
-        $('#send_approve_campaign_request').click(async function(){
+        $('#send_approve_campaign_request').click(async function () {
             loader.show()
-            let ids = ['mypk','approvers']
-            if(anton.validateInputs(ids)){
+            let ids = ['mypk', 'approvers']
+            if (anton.validateInputs(ids)) {
                 let payload = {
-                    module:'request_campaing_approval',
-                    data:{
-                        key:pk
+                    module: 'request_campaing_approval',
+                    data: {
+                        key: pk
                     }
                 }
                 payload['data']['approvers'] = $('#approvers').val()
                 console.table(payload)
-                await api.v2('PATCH',payload,'/crm/api/').then(response => {
-                    kasa.confirm(response.message,1,'here')
-                }).catch(err=>{
+                await api.v2('PATCH', payload, '/crm/api/').then(response => {
+                    kasa.confirm(response.message, 1, 'here')
+                }).catch(err => {
                     kasa.error(err.message)
                 })
 
@@ -1324,17 +1324,17 @@ class Crm {
 
     deleteCampaign(pk) {
         let payload = {
-            module:'campaign',
-            data:{
-                pk:pk
+            module: 'campaign',
+            data: {
+                pk: pk
             }
         }
 
-        kasa.confirm(api.call('DELETE',payload,'/crm/api/')['message'],1,'here')
+        kasa.confirm(api.call('DELETE', payload, '/crm/api/')['message'], 1, 'here')
     }
 
     scheduleCampaignScreen(pk) {
-        let form = fom.date_local('schedule_date','date time when message should go',true);
+        let form = fom.date_local('schedule_date', 'date time when message should go', true);
         amodal.setTitleText("Schedule Campaign")
         amodal.setBodyHtml(form)
         amodal.setFooterHtml(`<button onclick="crm.scheduleCampaign('${pk}')" class="btn btn-success w-100">SCHEDULE</button>`)
